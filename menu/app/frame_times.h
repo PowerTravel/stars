@@ -11,6 +11,8 @@ struct frame_times {
   imgui_bordered_window ThreadsWindow;
   b32 ThreadsWindowActive;
   debug_state* DebugState;
+  debug_frame* SelectedFrame;
+  debug_thread* SelectedThread;
 };
 
 frame_times* CreateFrameTimes(memory_arena* Arena, debug_state* DebugState);

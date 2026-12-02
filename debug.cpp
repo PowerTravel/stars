@@ -23,8 +23,6 @@ file_local void ResetCollation()
 {
   debug_state* DebugState = DEBUGGetState();
   DebugState->CurrentFrameIndex = 0;
-  DebugState->SelectedFrame = 0;
-  DebugState->SelectedThread = 0;
   
   for (int i = 0; i < MAX_DEBUG_TRANSLATION_UNITS; ++i)
   {
@@ -37,6 +35,7 @@ file_local void ResetCollation()
     ClearFrame(Frame);
   }
 }
+
 file_local debug_state*
 DEBUGGetState()
 {
@@ -68,9 +67,6 @@ DEBUGGetState()
     // Transient Memory Begin
     GlobalDebugState->Initialized = true;
     GlobalDebugState->Paused = false;
-    GlobalDebugState->SelectedThread = 0;
-    GlobalDebugState->SelectedFrame = 0;
-
 
     // Config state
     //GlobalDebugState->ConfigMultiThreaded = MULTI_THREADED;

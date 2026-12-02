@@ -104,10 +104,6 @@ struct debug_state
   memory_arena Arena;
   temporary_memory StatisticsTemp;
 
-  // This is a rolling buffer that holds all data for all frames
-  debug_thread* SelectedThread;
-  debug_frame* SelectedFrame;
-
   size_t CurrentFrameIndex;
   b_array_dbg<debug_frame> Frames;
 

@@ -153,7 +153,7 @@ menu CreateAppllicationMenu(memory_arena* Arena, context* ImguiContext, u32 Colo
   return Result;
 }
 
-void DoMenu(){
+void DoMenu() {
 
   if(GlobalState->ApplicationMenu.MenuBarActive)
   {

@@ -27,7 +27,7 @@ static b32 MouseOver(rect2f Rect, v2* MousePosResult = 0){
   return Result;
 }
 
-void DrawThread(debug_thread* Thread, u64 FrameLength, rect2f Rect){
+void DrawThread(frame_times* FrameTimes, debug_thread* Thread, u64 FrameLength, rect2f Rect){
   debug_block* Block = Thread->FirstBlock;
   v2 MousePos = {};
   debug_block* HotBlock = 0;
@@ -57,7 +57,6 @@ void DrawThread(debug_thread* Thread, u64 FrameLength, rect2f Rect){
       Thread->SelectedBlock = 0;
     }
   }
-  Platform.DEBUGPrint("\n");
 }
 
 void DrawFrame(debug_frame* SelectedFrame, frame_times* FrameTimes, rect2f MenuRegion){
@@ -101,7 +100,7 @@ void DrawFrame(debug_frame* SelectedFrame, frame_times* FrameTimes, rect2f MenuR
     const u64 FrameLength = FrameEnd-FrameStart;
 
     
-    DrawThread(Thread, FrameLength, FrameRect);
+    DrawThread(FrameTimes, Thread, FrameLength, FrameRect);
   }
 }
 
@@ -181,13 +180,11 @@ void DrawFunctionLanes(frame_times* FrameTimes)
           r32 Bot = Lerp(T, BotEdge, TopEdge);
           T+=dt;
 
+          r32 TopPoint = Minimum(Lerp(T, BotEdge, TopEdge), Top(MenuRegion));
 
-          r32 FrameTop = Lerp(T, BotEdge, TopEdge);
-          r32 MaxTop = Top(MenuRegion);
-          r32 TopP = Minimum(FrameTop, MaxTop);
-
-          rect2f OverlayRect = Rect2f(X, Bot, LaneWidth, TopP - Bot);
-          if(GlobalDebugState->SelectedFrame && GlobalDebugState->SelectedFrame == Frame){
+          rect2f OverlayRect = Rect2f(X, Bot, LaneWidth, TopPoint - Bot);
+          if(FrameTimes->SelectedFrame && FrameTimes->SelectedFrame == Frame)
+          {
             render::DrawOverlayQuadCanonicalSpace(Shrink(CenteredRect(OverlayRect),-PixelSize*0.5), V4(1,1,0,1));
           }
           render::DrawOverlayQuadCanonicalSpace(Shrink(CenteredRect(OverlayRect),PixelSize*0.5), V4(1,T,1,1));
@@ -211,12 +208,12 @@ void DrawFunctionLanes(frame_times* FrameTimes)
 
     if(HotFrame) {
       if(jwin::Pushed(GlobalInput->Mouse.Button[jwin::MouseButton_Left])) {
-        GlobalDebugState->SelectedFrame = HotFrame;
+        FrameTimes->ThreadsWindowActive = true;
+        FrameTimes->SelectedFrame = HotFrame;
       }
     }
 
-
-    if(GlobalDebugState->SelectedFrame) {
+    if(FrameTimes->SelectedFrame) {
       GlobalDebugState->Paused = true;
     }else{
       GlobalDebugState->Paused = false;
@@ -225,17 +222,20 @@ void DrawFunctionLanes(frame_times* FrameTimes)
 }
 
 void DrawThreadsWindow(frame_times* FrameTimes) {
-  if(GlobalDebugState->SelectedFrame){
+  if(FrameTimes->ThreadsWindowActive){
     DoImguiBorderWindow(&FrameTimes->ThreadsWindow, GlobalState->ApplicationMenu.EnclosingRegion, "FrameTimes");
     rect2f MenuRegion = GetContentRect(&FrameTimes->ThreadsWindow);
     render::NewOverlayLevel();
     DoImguiBorderWindow(&FrameTimes->FramesWindow, GlobalState->ApplicationMenu.EnclosingRegion, "Thread");
-    DrawFrame(GlobalDebugState->SelectedFrame, FrameTimes, MenuRegion);
+    DrawFrame(FrameTimes->SelectedFrame, FrameTimes, MenuRegion);
   }
 }
 
 #else
-void DrawFunctionLanes(frame_times* FrameTimes){
+void DrawFunctionLanes(frame_times* FrameTimes) {
+
+}
+void DrawThreadsWindow(frame_times* FrameTimes) {
 
 }
 #endif
@@ -243,18 +243,26 @@ void DrawFunctionLanes(frame_times* FrameTimes){
 frame_times* CreateFrameTimes(memory_arena* Arena, debug_state* DebugState){
   frame_times* Result = PushStruct(Arena, frame_times);
   r32 RowHeight = GlobalRenderer->Font.GetLineSpacingCanonicalSpace(GlobalImguiContext->FontSize);
+  Result->DebugState        = DebugState;
+  Result->SelectedFrame     = 0;
+  Result->SelectedThread    = 0;
   Result->FramesWindow      = ImguiBorderedWindow(Rect2f(V2(0.4,0.4), V2(1.0,0.5)), PixelToCanonicalSpace(V2(3,3)), RowHeight);
   Result->ThreadsWindow     = ImguiBorderedWindow(Rect2f(V2(0.4,0.0), V2(1.0,0.4)), PixelToCanonicalSpace(V2(3,3)), RowHeight);
   Result->ThreadsWindowActive = false;
+  // This is a rolling buffer that holds all data for all frames
+  
   return Result;
 }
 
 void DrawFrameTimes(menu* AppImgui) {
   // Clear Selected Frame
-  rect2f FramesRegion = AppImgui->FrameTimes->FramesWindow.Region;
-  rect2f ThreadsRegion = AppImgui->FrameTimes->ThreadsWindow.Region;
-  if(GlobalDebugState->SelectedFrame && jwin::Pushed(GlobalInput->Mouse.Button[jwin::MouseButton_Left]) && !MouseOver(FramesRegion) && !MouseOver(ThreadsRegion)) {
-    GlobalDebugState->SelectedFrame = 0;
+  frame_times* FrameTimes = AppImgui->FrameTimes;
+  rect2f FramesRegion = FrameTimes->FramesWindow.Region;
+  rect2f ThreadsRegion = FrameTimes->ThreadsWindow.Region;
+  if(jwin::Pushed(GlobalInput->Mouse.Button[jwin::MouseButton_Left]) && 
+      !MouseOver(FramesRegion) && 
+      !MouseOver(ThreadsRegion)) {
+    FrameTimes->ThreadsWindowActive = false;
   }
 
   DrawFunctionLanes(AppImgui->FrameTimes);
