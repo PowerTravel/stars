@@ -39,7 +39,7 @@ menu_bar* CreateMenuBar(memory_arena* Arena){
   return Result;
 }
 
-b32 DoMenuBar(){
+b32 DoMenuBar() {
   if(GlobalState->ApplicationMenu.MenuBarActive)
   {
     menu_bar* MenuBar = GlobalState->ApplicationMenu.MenuBar;
