@@ -40,7 +40,7 @@ imgui_bordered_window ImguiBorderedWindow( rect2f Region, v2 CornerSize, r32 Hea
 void DoImguiBorderWindow(imgui_bordered_window* BorderWindow, rect2f EnclosingRegion, const char Header[], const imgui_button_color& BorderColor = ImguiDefaultButtonColor());
 
 rect2f GetContentRect(imgui_bordered_window* BorderWindow){
-  rect2f Result = Rect2f(BorderWindow->Region.X, BorderWindow->Region.Y, BorderWindow->Region.W, BorderWindow->Region.H - BorderWindow->HeaderSize);
+  rect2f Result = Rect2f(BorderWindow->Region.X, BorderWindow->Region.Y, BorderWindow->Region.W, BorderWindow->Region.H);
   return Result;
 }
 

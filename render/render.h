@@ -129,6 +129,17 @@ namespace render {
   void DrawTextPixelSpace(v2 PixelPos, r32 PixelSize, utf8_byte const * Text, v4 Color);
   void DrawTextCanonicalSpace(v2 CanonicalPos, r32 PixelSize, utf8_byte const * Text, v4 Color);
 
+  // Temp for trying to get rid of font descent offset
+
+  enum class typographic_alignment{
+    JUSTIFY_LEFT,
+    JUSTIFY_RIGHT,
+    CENTERED,
+    JUSTIFIED
+  };
+
+  void PrintText(rect2f CanonicalTextRect, typographic_alignment Alignment, r32 PixelSize, utf8_byte const * Text, v4 Color);
+
   r32 GetDescenOffset(u32 FontEnum, r32 FontSize);
   r32 GetLineSpacing(u32 FontEnum, r32 FontSize);
   v2  GetTextSize(u32 FontEnum, r32 FontSize, const c8* Text);

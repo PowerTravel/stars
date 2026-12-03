@@ -1051,6 +1051,31 @@ void DrawTextCanonicalSpace(v2 CanonicalPos,  rect2f CanonicalClipRect, r32 Pixe
   DrawTextPixelSpace(PixelPos, Rect2f(PixelClipPos, PixelClipSize), PixelSize, Text, Color);
 }
 
+void PrintText(rect2f CanonicalTextRect, typographic_alignment Alignment, r32 PixelSize, utf8_byte const * Text, v4 Color)
+{
+  r32 DescentOffset = GlobalRenderer->Font.GetCanonicalFontDescenOffset(PixelSize);
+  r32 TextWidth = GlobalRenderer->Font.GetTextSizeCanonicalSpace(PixelSize, Text).X;
+  v2 CanonicalPos = {};
+  switch(Alignment){
+    case typographic_alignment::JUSTIFY_LEFT: {
+      CanonicalPos = V2(CanonicalTextRect.X, CanonicalTextRect.Y + DescentOffset);
+    } break;
+    case typographic_alignment::JUSTIFY_RIGHT: {
+      CanonicalPos = V2(CanonicalTextRect.X + CanonicalTextRect.W - TextWidth, CanonicalTextRect.Y + DescentOffset);
+    } break;
+    case typographic_alignment::CENTERED: {
+      CanonicalPos = V2(CanonicalTextRect.X + (CanonicalTextRect.W - TextWidth) * 0.5f, CanonicalTextRect.Y + DescentOffset);
+    } break;
+    case typographic_alignment::JUSTIFIED: {
+      CanonicalPos = V2(CanonicalTextRect.X, CanonicalTextRect.Y + DescentOffset);
+      NOT_IMPLEMENTED
+    } break;
+  }
+  v2 PixelPos = CanonicalToPixelSpace(CanonicalPos);
+  v2 PixelClipPos = CanonicalToPixelSpace(V2(CanonicalTextRect.X, CanonicalTextRect.Y));
+  v2 PixelClipSize = CanonicalToPixelSpace(V2(CanonicalTextRect.W, CanonicalTextRect.H));
+  DrawTextPixelSpace(PixelPos, Rect2f(PixelClipPos, PixelClipSize), PixelSize, Text, Color);
+}
 
 void DrawTextPixelSpace(v2 PixelPos, r32 PixelSize, utf8_byte const * Text, v4 Color)
 {
@@ -1073,13 +1098,11 @@ void DrawTextPixelSpace(v2 PixelPos, r32 PixelSize, utf8_byte const * Text, v4 C
   }
 }
 
-
 void DrawTextCanonicalSpace(v2 CanonicalPos, r32 PixelSize, utf8_byte const * Text, v4 Color)
 {
   v2 PixelPos = CanonicalToPixelSpace(CanonicalPos);
   DrawTextPixelSpace(PixelPos, PixelSize, Text, Color);
 }
-
 
 file_local render_list<overlay_sprite>& GetOverlaySprite(overlay_level* OverlayLevel){
   if(!OverlayLevel->OverlaySprite.Initiated())

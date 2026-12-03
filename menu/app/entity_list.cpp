@@ -121,7 +121,7 @@ void StorePitch(float Val, void* Data)
 entity_list* CreateEntityList(memory_arena* Arena){
   entity_list* Result = PushStruct(Arena, entity_list);
   r32 RowHeight = GlobalRenderer->Font.GetLineSpacingCanonicalSpace(GlobalImguiContext->FontSize);
-  Result->BorderWindow      = ImguiBorderedWindow(Rect2f(V2(0.5,0.5), V2(0.3,0.5)), PixelToCanonicalSpace(V2(3,3)), RowHeight);
+  Result->BorderWindow      = ImguiBorderedWindow(Rect2f(V2(0.5,0.2), V2(0.3,0.5)), PixelToCanonicalSpace(V2(3,3)), RowHeight);
   Result->VerticalScrollbar = CreateVerticalScrollbar();
   Result->EntityTree     = me_tree::Create();
   Result->EntityTree.NewNode(); // EmptyRoot
