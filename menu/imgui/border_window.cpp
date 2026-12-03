@@ -30,6 +30,13 @@ inline file_local v2 SetMouseDownOffset(imgui_bordered_window* BorderWindow, con
   return BorderWindow->MouseDownOffset;
 }
 
+inline file_local v2 UpdateLeft(const rect2f& LeftBorder, const rect2f& Region, const rect2f& EnclosingRegion, const v2& MinWindowSize, v2 MouseDownOffset){
+    r32 RegionLeft = GlobalImguiContext->MouseX + (Width(LeftBorder) - MouseDownOffset.X);
+    r32 NewRegionLeft = Clamp(RegionLeft, Left(EnclosingRegion) + Width(LeftBorder), Right(Region)-MinWindowSize.X);
+    v2 Result = V2(NewRegionLeft, Right(Region));
+    return Result;
+}
+
 inline file_local void UpdateLeftBorder(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
   
   rect2f Region = BorderWindow->Region;
@@ -37,135 +44,131 @@ inline file_local void UpdateLeftBorder(imgui_bordered_window* BorderWindow, con
   if(ImguiPlainButton(GlobalImguiContext, BorderWindow->LeftID, LeftBorder, BorderColor))
   {
     v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, LeftBorder);
-
-    r32 RegionLeft = GlobalImguiContext->MouseX + (Width(LeftBorder) - MouseDownOffset.X);
-    r32 NewRegionLeft = Clamp(RegionLeft, Left(EnclosingRegion) + Width(LeftBorder), Right(Region)-MinWindowSize.X);
-
-    r32 OldRegionRight = Right(Region);
-    Region.X = NewRegionLeft;
-    Region.W = OldRegionRight - Left(Region);
+    v2 NewX = UpdateLeft(LeftBorder, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region.X = NewX.X;
+    Region.W = NewX.Y - NewX.X;
   }
   BorderWindow->Region = Region;
 }
 
+inline file_local v2 UpdateRight(const rect2f& RightBorder, const rect2f& Region, const rect2f& EnclosingRegion, const v2& MinWindowSize, v2 MouseDownOffset){
+  r32 RegionRight = GlobalImguiContext->MouseX - MouseDownOffset.X;
+  r32 NewRegionRight = Clamp(RegionRight, Left(Region) + MinWindowSize.X, Right(EnclosingRegion) - Width(RightBorder));
+  v2 Result = V2(Left(Region), NewRegionRight);
+  return Result;
+}
+
 void UpdateRightBorder(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
+  
   rect2f Region = BorderWindow->Region;
   rect2f RightBorder = Rect2f(Region.X + Region.W, Region.Y, BorderWindow->CornerSize.X, Region.H);
   if(ImguiPlainButton(GlobalImguiContext, BorderWindow->RightID, RightBorder, BorderColor))
   {
     v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, RightBorder);
-
-    r32 RegionRight = GlobalImguiContext->MouseX - MouseDownOffset.X;
-    r32 NewRegionRight = Clamp(RegionRight, Left(Region) + MinWindowSize.X, Right(EnclosingRegion) - Width(RightBorder));
-
-    Region.W = NewRegionRight - Left(Region);
+    v2 NewX = UpdateRight(RightBorder, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region.X = NewX.X;
+    Region.W = NewX.Y - NewX.X;
   }
   BorderWindow->Region = Region;
 }
 
+inline file_local v2 UpdateTop(const rect2f& TopBorder, const rect2f& Region, const rect2f& EnclosingRegion, const v2& MinWindowSize, v2 MouseDownOffset){
+
+  r32 RegionTop = GlobalImguiContext->MouseY - MouseDownOffset.Y;
+  r32 NewRegionTop = Clamp(RegionTop, Bot(Region) + MinWindowSize.Y, Top(EnclosingRegion) - Height(TopBorder));
+  v2 Result = V2(Bot(Region), NewRegionTop);
+  return Result;
+}
+
 void UpdateTopBorder(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
+  
   rect2f Region = BorderWindow->Region;
   rect2f TopBorder = Rect2f(Region.X, Region.Y + Region.H, Region.W, BorderWindow->CornerSize.Y);
   if(ImguiPlainButton(GlobalImguiContext, BorderWindow->TopID, TopBorder, BorderColor))
   {
     v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, TopBorder);
-
-    r32 RegionTop = GlobalImguiContext->MouseY - BorderWindow->MouseDownOffset.Y;
-    r32 NewRegionTop = Clamp(RegionTop, Bot(Region) + MinWindowSize.Y, Top(EnclosingRegion) - Height(TopBorder));
-    
-    Region.H = NewRegionTop - Bot(Region);
+    v2 NewY = UpdateTop(TopBorder, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region.Y = NewY.X;
+    Region.H = NewY.Y - NewY.X;
   }
   BorderWindow->Region = Region;
 }
 
+inline file_local v2 UpdateBot(const rect2f& BotBorder, const rect2f& Region, const rect2f& EnclosingRegion, const v2& MinWindowSize, v2 MouseDownOffset){
+  r32 RegionBot = GlobalImguiContext->MouseY + (Height(BotBorder) - MouseDownOffset.Y);
+  r32 NewRegionBot = Clamp(RegionBot, Bot(EnclosingRegion) + Height(BotBorder), Top(Region) - MinWindowSize.Y);
+  v2 Result = V2(NewRegionBot, Top(Region));
+  return Result;
+}
+
 void UpdateBotBorder(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
+
   rect2f Region = BorderWindow->Region;
   rect2f BotBorder = Rect2f(Region.X, Region.Y - BorderWindow->CornerSize.Y, Region.W, BorderWindow->CornerSize.Y);
   if(ImguiPlainButton(GlobalImguiContext, BorderWindow->BotID, BotBorder, BorderColor))
   {
-    v2 MouseDonwOffset = SetMouseDownOffset(BorderWindow, BotBorder);
-
-    r32 RegionBot = GlobalImguiContext->MouseY + (Height(BotBorder) - BorderWindow->MouseDownOffset.Y);
-    r32 NewRegionBot = Clamp(RegionBot, Bot(EnclosingRegion) + Height(BotBorder), Top(Region) - MinWindowSize.Y);
-    
-    r32 OldRegionTop = Top(Region);
-    Region.Y = NewRegionBot;
-    Region.H = OldRegionTop - Region.Y;
+    v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, BotBorder);
+    v2 NewY = UpdateBot(BotBorder, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region.Y = NewY.X;
+    Region.H = NewY.Y - NewY.X;
   }
   BorderWindow->Region = Region;
 }
 
-void UpdateBotLeftCorner(imgui_bordered_window* BorderWindow, const imgui_button_color & BorderColor, rect2f* Region) {
-  rect2f BotLeftCorner = Rect2f(Region->X - BorderWindow->CornerSize.X, Region->Y - BorderWindow->CornerSize.Y, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
+void UpdateBotLeftCorner(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {  
+  
+  rect2f Region = BorderWindow->Region;
+  rect2f BotLeftCorner = Rect2f(Region.X - BorderWindow->CornerSize.X, Region.Y - BorderWindow->CornerSize.Y, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
   if(ImguiPlainButton(&GlobalState->ImguiContext, BorderWindow->BotLeftID, BotLeftCorner, BorderColor))
   {
-    if(GlobalState->ImguiContext.ActiveID.idEdge)
-    {
-      BorderWindow->BotLeftDiff.X = GlobalState->ImguiContext.MouseX - BotLeftCorner.X;
-      BorderWindow->BotLeftDiff.Y = GlobalState->ImguiContext.MouseY - BotLeftCorner.Y;
-    }
-
-    r32 OldY = Region->Y + Region->H;
-    Region->Y = GlobalState->ImguiContext.MouseY + (BorderWindow->CornerSize.Y - BorderWindow->BotLeftDiff.Y);
-    Region->H = OldY - Region->Y;
-
-    r32 OldX = Region->X + Region->W;
-    Region->X = GlobalState->ImguiContext.MouseX + (BorderWindow->CornerSize.X - BorderWindow->BotLeftDiff.X);
-    Region->W = OldX - Region->X;
+    v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, BotLeftCorner);
+    v2 NewX = UpdateLeft(BotLeftCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    v2 NewY = UpdateBot(BotLeftCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region = Rect2f(NewX.X, NewY.X, NewX.Y - NewX.X, NewY.Y - NewY.X);
   }
+  BorderWindow->Region = Region;
 }
 
-void UpdateBotRightCorner(imgui_bordered_window* BorderWindow, const imgui_button_color & BorderColor, rect2f* Region) {
-
-  rect2f BotRightCorner = Rect2f(Region->X + Region->W, Region->Y - BorderWindow->CornerSize.Y, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
+void UpdateBotRightCorner(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
+  
+  rect2f Region = BorderWindow->Region;
+  rect2f BotRightCorner = Rect2f(Region.X + Region.W, Region.Y - BorderWindow->CornerSize.Y, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
   if(ImguiPlainButton(&GlobalState->ImguiContext, BorderWindow->BotRightID, BotRightCorner, BorderColor))
   {
-    if(GlobalState->ImguiContext.ActiveID.idEdge)
-    {
-      BorderWindow->BotRightDiff.X = GlobalState->ImguiContext.MouseX - BotRightCorner.X;
-      BorderWindow->BotRightDiff.Y = GlobalState->ImguiContext.MouseY - BotRightCorner.Y;
-    }
-
-    r32 OldY = Region->Y + Region->H;
-    Region->Y = GlobalState->ImguiContext.MouseY + (BorderWindow->CornerSize.Y - BorderWindow->BotRightDiff.Y);
-    Region->H = OldY - Region->Y;
-
-    Region->W = GlobalState->ImguiContext.MouseX - Region->X - BorderWindow->BotRightDiff.X;
+    v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, BotRightCorner);
+    v2 NewX = UpdateRight(BotRightCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    v2 NewY = UpdateBot(BotRightCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region = Rect2f(NewX.X, NewY.X, NewX.Y - NewX.X, NewY.Y - NewY.X);
   }
+  BorderWindow->Region = Region;
 }
 
-void UpdateTopLeftCorner(imgui_bordered_window* BorderWindow, const imgui_button_color & BorderColor, rect2f* Region) {
+void UpdateTopLeftCorner(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
 
-  rect2f TopLeftCorner  = Rect2f(Region->X - BorderWindow->CornerSize.X, Region->Y + Region->H, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
+  rect2f Region = BorderWindow->Region;
+  rect2f TopLeftCorner  = Rect2f(Region.X - BorderWindow->CornerSize.X, Region.Y + Region.H, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
   if(ImguiPlainButton(&GlobalState->ImguiContext, BorderWindow->TopLeftID, TopLeftCorner, BorderColor))
   {
-    if(GlobalState->ImguiContext.ActiveID.idEdge)
-    {
-      BorderWindow->TopLeftDiff.X = GlobalState->ImguiContext.MouseX - TopLeftCorner.X;
-      BorderWindow->TopLeftDiff.Y = GlobalState->ImguiContext.MouseY - TopLeftCorner.Y;
-    }
-
-    Region->H = GlobalState->ImguiContext.MouseY - Region->Y - BorderWindow->TopLeftDiff.Y;
-
-    r32 OldX = Region->X + Region->W;
-    Region->X = GlobalState->ImguiContext.MouseX + (BorderWindow->CornerSize.X - BorderWindow->TopLeftDiff.X);
-    Region->W = OldX - Region->X;
+    v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, TopLeftCorner);
+    v2 NewX = UpdateLeft(TopLeftCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    v2 NewY = UpdateTop(TopLeftCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region = Rect2f(NewX.X, NewY.X, NewX.Y - NewX.X, NewY.Y - NewY.X);
   }
+  BorderWindow->Region = Region;
 }
 
-void UpdateTopRightCorner(imgui_bordered_window* BorderWindow, const imgui_button_color & BorderColor, rect2f* Region) {
+void UpdateTopRightCorner(imgui_bordered_window* BorderWindow, const rect2f& EnclosingRegion, const v2& MinWindowSize, const imgui_button_color& BorderColor) {
 
-  rect2f TopRightCorner = Rect2f(Region->X + Region->W, Region->Y + Region->H, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
-  if(ImguiPlainButton(GlobalImguiContext, BorderWindow->TopRightID, TopRightCorner, BorderColor))
+  rect2f Region = BorderWindow->Region;
+  rect2f TopRightCorner = Rect2f(Region.X + Region.W, Region.Y + Region.H, BorderWindow->CornerSize.X, BorderWindow->CornerSize.Y);
+  if(ImguiPlainButton(&GlobalState->ImguiContext, BorderWindow->TopRightID, TopRightCorner, BorderColor))
   {
-    if(GlobalState->ImguiContext.ActiveID.idEdge)
-    {
-      BorderWindow->TopRightDiff.X = GlobalState->ImguiContext.MouseX - TopRightCorner.X;
-      BorderWindow->TopRightDiff.Y = GlobalState->ImguiContext.MouseY - TopRightCorner.Y;
-    }
-    Region->H = GlobalState->ImguiContext.MouseY - Region->Y - BorderWindow->TopRightDiff.Y;
-    Region->W = GlobalState->ImguiContext.MouseX - Region->X - BorderWindow->TopRightDiff.X;
+    v2 MouseDownOffset = SetMouseDownOffset(BorderWindow, TopRightCorner);
+    v2 NewX = UpdateRight(TopRightCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    v2 NewY = UpdateTop(TopRightCorner, Region, EnclosingRegion, MinWindowSize, MouseDownOffset);
+    Region = Rect2f(NewX.X, NewY.X, NewX.Y - NewX.X, NewY.Y - NewY.X);
   }
+  BorderWindow->Region = Region;
 }
 
 void DoImguiBorderWindow(
@@ -184,10 +187,10 @@ void DoImguiBorderWindow(
   UpdateTopBorder(BorderWindow, EnclosingRegion, MinWindowSize, BorderColor);
   UpdateBotBorder(BorderWindow, EnclosingRegion, MinWindowSize, BorderColor);
 
-  UpdateBotLeftCorner(BorderWindow, BorderColor, &Region);
-  UpdateBotRightCorner(BorderWindow, BorderColor, &Region);
-  UpdateTopLeftCorner(BorderWindow, BorderColor, &Region);
-  UpdateTopRightCorner(BorderWindow, BorderColor, &Region);
+  UpdateBotLeftCorner(BorderWindow, EnclosingRegion, MinWindowSize, BorderColor);
+  UpdateBotRightCorner(BorderWindow, EnclosingRegion, MinWindowSize, BorderColor);
+  UpdateTopLeftCorner(BorderWindow, EnclosingRegion, MinWindowSize, BorderColor);
+  UpdateTopRightCorner(BorderWindow, EnclosingRegion, MinWindowSize, BorderColor);
 
   rect2f ActiveEnclosingRegion = Shrink(EnclosingRegion, BorderWindow->CornerSize);
 

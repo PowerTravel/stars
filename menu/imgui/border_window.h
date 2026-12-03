@@ -22,10 +22,6 @@ struct imgui_bordered_window {
 
   position Position;
 
-  v2 BotLeftDiff;
-  v2 BotRightDiff;
-  v2 TopLeftDiff;
-  v2 TopRightDiff;
   v2 HeaderDiff;
   id LeftID;
   id RightID;
