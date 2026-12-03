@@ -26,7 +26,7 @@ color_list* CreateColorList(memory_arena* Arena, size_t ColorCount){
   Result->ImguiIDs          = PushArray(Arena, ColorCount, id);
   Result->ColorIDs          = PushArray(Arena, ColorCount, s32);
   Result->VerticalScrollbar = CreateVerticalScrollbar();
-  Result->BorderWindow      = ImguiBorderedWindow(Rect2f(V2(0.1,0.25), V2(0.1,0.5)), PixelToCanonicalSpace(V2(3,3)), RowHeight);
+  Result->BorderWindow      = ImguiBorderedWindow(Rect2f(V2(0.1,0.25), V2(0.1,0.5)), PixelToCanonicalSpace(V2(10,15)), RowHeight);
   Result->SelectedRow       = 0;
 
   for (int i = 0; i < ColorCount; ++i)

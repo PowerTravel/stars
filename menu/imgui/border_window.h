@@ -22,10 +22,6 @@ struct imgui_bordered_window {
 
   position Position;
 
-  r32 LeftDiff;
-  r32 RightDiff;
-  r32 TopDiff;
-  r32 BotDiff;
   v2 BotLeftDiff;
   v2 BotRightDiff;
   v2 TopLeftDiff;
@@ -40,10 +36,12 @@ struct imgui_bordered_window {
   id TopLeftID;
   id TopRightID;
   id HeaderID;
+
+  v2 MouseDownOffset;
 };
 
 imgui_bordered_window ImguiBorderedWindow( rect2f Region, v2 CornerSize, r32 HeaderSize);
-void DoImguiBorderWindow(imgui_bordered_window* BorderWindow, rect2f EnclosingRegion, const char Header[]);
+void DoImguiBorderWindow(imgui_bordered_window* BorderWindow, rect2f EnclosingRegion, const char Header[], const imgui_button_color& BorderColor = ImguiDefaultButtonColor());
 
 rect2f GetContentRect(imgui_bordered_window* BorderWindow){
   rect2f Result = Rect2f(BorderWindow->Region.X, BorderWindow->Region.Y, BorderWindow->Region.W, BorderWindow->Region.H - BorderWindow->HeaderSize);
